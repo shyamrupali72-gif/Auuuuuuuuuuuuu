@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine's?</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ff6b9d, #c44569, #f093fb, #f5576c);
+            background-size: 400% 400%;
+            animation: gradientShift 6s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            position: relative;
+        }
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            position: relative;
+            backdrop-filter: blur(10px);
+        }
+        h1 {
+            color: #e91e63;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        .buttons {
+            margin-top: 30px;
+        }
+        button {
+            font-size: 1.5em;
+            padding: 15px 30px;
+            margin: 10px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        #yesBtn {
+            background: #4caf50;
+            color: white;
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        #yesBtn:hover {
+            background: #45a049;
+            transform: scale(1.1);
+        }
+        #noBtn {
+            background: #f44336;
+            color: white;
+            position: absolute;
+        }
+        #noBtn:hover {
+            background: #d32f2f;
+        }
+        .popup {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 1.2em;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            pointer-events: none;
+        }
+        .hearts {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .heart {
+            position: absolute;
+            color: #ff4081;
+            font-size: 2em;
+            animation: float 4s infinite ease-in-out;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+            50% { transform: translateY(-30px) rotate(180deg) scale(1.2); }
+        }
+        .final-message {
+            display: none;
+            font-size: 2em;
+            color: #e91e63;
+            margin-top: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="hearts" id="hearts">
+        <!-- Pre-load some pulsing hearts -->
+        <div class="heart" style="left: 10%; animation-delay: 0s;">♥</div>
+        <div class="heart" style="left: 20%; animation-delay: 1s;">♥</div>
+        <div class="heart" style="left: 30%; animation-delay: 2s;">♥</div>
+        <div class="heart" style="left: 40%; animation-delay: 3s;">♥</div>
+        <div class="heart" style="left: 50%; animation-delay: 4s;">♥</div>
+        <div class="heart" style="left: 60%; animation-delay: 5s;">♥</div>
+        <div class="heart" style="left: 70%; animation-delay: 6s;">♥</div>
+        <div class="heart" style="left: 80%; animation-delay: 7s;">♥</div>
+        <div class="heart" style="left: 90%; animation-delay: 8s;">♥</div>
+    </div>
+    <div class="container">
+        <h1>Will you be my Valentine's?</h1>
+        <div class="buttons">
+            <button id="yesBtn">Yes</button>
+            <button id="noBtn">No</button>
+        </div>
+        <div class="final-message" id="finalMsg">I love you aaru forever ❤️</div>
+        <div class="popup" id="popup"></div>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const finalMsg = document.getElementById('finalMsg');
+        const heartsContainer = document.getElementById('hearts');
+        const popup = document.getElementById('popup');
+
+        const funnyMessages = [
+            "Nope! Try again! 😜",
+            "Not today! 😉",
+            "Ha! Missed me! 😂",
+            "Keep trying! 💕",
+            "So close! 😏"
+        ];
+
+        // Function to show popup and play sound
+        function showPopup() {
+            const randomMsg = funnyMessages[Math.floor(Math.random() * funnyMessages.length)];
+            popup.textContent = randomMsg;
+            popup.style.opacity = '1';
+            setTimeout(() => popup.style.opacity = '0', 1500); // Fade out after 1.5s
+
+            // Play boing sound (free online sound)
+            const audio = new Audio('https://www.soundjay.com/misc/sounds/bell-ringing-05.wav'); // Short boing-like sound
+            audio.volume = 0.5;
+            audio.play().catch(() => {}); // Ignore if sound fails
+        }
+
+        // Function to move the No button randomly
+        function moveNoBtn() {
+            const container = document.querySelector('.container');
+            const containerRect = container.getBoundingClientRect();
+            const btnRect = noBtn.getBoundingClientRect();
+
+            let newLeft = Math.random() * (containerRect.width - btnRect.width);
+            let newTop = Math.random() * (containerRect.height - btnRect.height);
+
+            // Ensure it doesn't go outside the container
+            newLeft = Math.max(0, Math.min(newLeft, containerRect.width - btnRect.width));
+            newTop = Math.max(0, Math.min(newTop, containerRect.height - btnRect.height));
+
+            noBtn.style.left = newLeft + 'px';
+            noBtn.style.top = newTop + 'px';
+            showPopup(); // Show funny message and sound
+        }
+
+        // Move No button on hover or click for playfulness
+        noBtn.addEventListener('mouseenter', moveNoBtn);
+        noBtn.addEventListener('click', moveNoBtn);
+
+        // Show final message on Yes click
+        yesBtn.addEventListener('click', () => {
+            document.querySelector('.buttons').style.display = 'none';
+            finalMsg.style.display = 'block';
+            // Add confetti-like hearts with random colors
+            const colors = ['#ff4081', '#4caf50', '#f44336', '#2196f3', '#ffeb3b'];
+            for (let i = 0; i < 20; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.textContent = '♥';
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.color = colors[Math.floor(Math.random() * colors.length)];
+                heart.style.animationDelay = Math.random() * 3 + 's';
+                heartsContainer.appendChild(heart);
+            }
+        });
+    </script>
+</body>
+</html>
